@@ -1,0 +1,16 @@
+{
+    "manifest_version": 3,
+    "name": "Audio & Mic Recorder Extension",
+    "description": "Record audio from the microphone, Audio and download it.",
+    "version": "1.0",
+    "action": {
+      "default_popup": "popup.html"
+    },
+    "permissions": [
+        "microphone",
+        "tabCapture",
+        "activeTab",
+        "notifications"
+    ]
+  }
+  
