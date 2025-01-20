@@ -1,48 +1,5 @@
-let mediaRecorderMic;
-let audioChunksMic = [];
 let isRecording=false;
 
-  async function startRecordingMic() {
-    try {
-        // Request microphone access
-   
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        console.log("Microphone access granted");
-    
-        // Create a MediaRecorder instance
-        mediaRecorderMic = new MediaRecorder(stream);
-    
-        // When audio data is available, store it in an array
-        mediaRecorderMic.ondataavailable = function(event) {
-          audioChunksMic.push(event.data);
-        };
-    
-        // When recording stops, create an audio blob and enable the stop button
-        mediaRecorderMic.onstop = function() {
-          const audioBlob = new Blob(audioChunksMic, { type: "audio/wav" });
-          const audioUrl = URL.createObjectURL(audioBlob);
-          audioChunksMic=[];
-          const link = document.createElement("a");
-          link.href = audioUrl;
-          link.download = "mic-recording.wav"; // The file name for the downloaded audio
-          link.click();
-        };
-    
-        mediaRecorderMic.start();
-
-    
-      } catch (err) {
-        // Log the error in the console
-        console.error("Error accessing microphone:", err);
-
-      }
-      
-    
-  }
-
-  function stopRecordingMic() {
-    mediaRecorderMic.stop();
-  }
 
 
 
@@ -54,9 +11,9 @@ let isRecording=false;
   let gainNode;
   let stream;
   
+  
   // Start recording function
-  async function startRecordingTab() {
-    chrome.tabCapture.capture({ audio: true, video: false }, function(capturedStream) {
+    async function startRecordingTab(capturedStream) {
       if (capturedStream) {
         // Create an AudioContext to process and route the audio back to speakers
         audioContext = new (window.AudioContext || window.webkitAudioContext)();
@@ -105,11 +62,10 @@ let isRecording=false;
       } else {
         console.error('Failed to capture audio from the tab.');
       }
-    });
   }
   
   // Stop recording function
-  async function stopRecordingTab() {
+   function stopRecordingTab() {
     if (mediaRecorder && mediaRecorder.state === 'recording') {
       mediaRecorder.stop();
       console.log('Recording stopped');
@@ -118,14 +74,61 @@ let isRecording=false;
     }
   }
 
+    let mediaRecorderMic;
+let audioChunksMic = [];
+
+async function startRecordingMic() {
+  try {
+      // Request microphone access
+      console.log("Microphone access granted");
+
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  
+      // Create a MediaRecorder instance
+      mediaRecorderMic = new MediaRecorder(stream);
+  
+      // When audio data is available, store it in an array
+      mediaRecorderMic.ondataavailable = function(event) {
+        audioChunksMic.push(event.data);
+      };
+  
+      // When recording stops, create an audio blob and enable the stop button
+      mediaRecorderMic.onstop = function() {
+        const audioBlob = new Blob(audioChunksMic, { type: "audio/wav" });
+        const audioUrl = URL.createObjectURL(audioBlob);
+        audioChunksMic=[];
+        const link = document.createElement("a");
+        link.href = audioUrl;
+        link.download = "mic-recording.wav"; // The file name for the downloaded audio
+        link.click();
+      };
+  
+      mediaRecorderMic.start();
+
+  
+    } catch (err) {
+      // Log the error in the console
+      console.error("Error accessing microphone:", err);
+    }
+    
+  
+}
+
+function stopRecordingMic() {
+  console.log(mediaRecorderMic);
+  mediaRecorderMic.stop();
+}
 
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (message.command === "startRecording") {
       console.log("start recording clicked")
       isRecording=true;
+      startRecordingTab(message.capturedStream);
     } else if (message.command === "stopRecording") {
         console.log("stop recording clicked")
         isRecording=false;
+        
+
     } else if(message.command==="isRecording"){
         sendResponse({message:isRecording})
     }

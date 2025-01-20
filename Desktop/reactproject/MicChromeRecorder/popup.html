@@ -1,4 +1,3 @@
-<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -17,33 +16,4 @@
 </body>
 </html>
 
-<script>
-// popup.js or content script
 
-window.onload = function() {
-  console.log("hello");
-
-  const startElement = document.getElementById("startButton");
-  const stopElement = document.getElementById("stopButton");
-
-  // Send message to background script to check recording status
-  chrome.runtime.sendMessage({ command: "isRecording" }, (response) => {
-    if(response){
-      if(response.command){
-        startElement.style.display = "none";
-        stopElement.style.display = "block";
-        console.log("recording...")
-      } else{
-        stopElement.style.display = "none";
-        startElement.style.display = "block";
-        console.log("not recording")
-
-      }
-    } else {
-      console.log("responce is null");
-    }
-  });
-};
-
-
-  </script>

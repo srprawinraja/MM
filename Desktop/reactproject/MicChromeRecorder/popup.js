@@ -1,6 +1,32 @@
 // Wait for the DOM to be fully loaded
 
 
+window.onload = function() {
+  console.log("hello");
+
+  const startElement = document.getElementById("startButton");
+  const stopElement = document.getElementById("stopButton");
+
+  // Send message to background script to check recording status
+  chrome.runtime.sendMessage({ command: "isRecording" }, (response) => {
+    if(response){
+      if(response.command){
+        startElement.style.display = "none";
+        stopElement.style.display = "inline";
+        console.log("recording...")
+      } else{
+        stopElement.style.display = "none";
+        startElement.style.display = "inline";
+        console.log("not recording")
+
+      }
+    } else {
+      console.log("responce is null");
+    }
+  });
+};
+
+
 
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -14,7 +40,13 @@ document.addEventListener('DOMContentLoaded', function () {
       startButton.style.display = 'none';
       // Show Stop button
       stopButton.style.display = 'inline';
-      chrome.runtime.sendMessage({ command: "startRecording" });
+      chrome.tabCapture.capture({ audio: true, video: false }, function(capturedStream) {
+        chrome.runtime.sendMessage({ command: "startRecording", capturedStream:capturedStream}, (response)=>{
+        
+
+        });
+      });
+      
     });
   
     // Add click event listener to the Stop button

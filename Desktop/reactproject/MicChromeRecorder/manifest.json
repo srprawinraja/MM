@@ -11,9 +11,10 @@
     },
     "permissions": [
         "microphone",
-        "tabCapture",
         "activeTab",
-        "notifications"
+        "notifications",
+        "tabCapture"
+
     ]
   }
   
