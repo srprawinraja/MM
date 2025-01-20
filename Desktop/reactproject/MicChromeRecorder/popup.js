@@ -11,7 +11,7 @@ document.addEventListener('DOMContentLoaded', function () {
       // Show Stop button
       stopButton.style.display = 'inline';
       startRecordingMic();
-      startRecording();
+      startRecordingTab();
     });
   
     // Add click event listener to the Stop button
@@ -21,7 +21,7 @@ document.addEventListener('DOMContentLoaded', function () {
       // Show Start button
       startButton.style.display = 'inline';
       stopRecordingMic();
-      stopRecording();
+      stopRecordingTab();
     });
   });
   
@@ -81,7 +81,7 @@ document.addEventListener('DOMContentLoaded', function () {
     let stream;
     
     // Start recording function
-    async function startRecording() {
+    async function startRecordingTab() {
       chrome.tabCapture.capture({ audio: true, video: false }, function(capturedStream) {
         if (capturedStream) {
           // Create an AudioContext to process and route the audio back to speakers
@@ -135,7 +135,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     
     // Stop recording function
-    async function stopRecording() {
+    async function stopRecordingTab() {
       if (mediaRecorder && mediaRecorder.state === 'recording') {
         mediaRecorder.stop();
         console.log('Recording stopped');
@@ -143,3 +143,5 @@ document.addEventListener('DOMContentLoaded', function () {
         console.log('No active recording to stop');
       }
     }
+
+
