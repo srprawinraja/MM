@@ -10,9 +10,40 @@
   <button id="startButton">Start</button>
 
   <!-- Stop Button Initially Hidden -->
-  <button id="stopButton" style="display:none;">Stop</button>
+  <button id="stopButton">Stop</button>
 
   <!-- Link to the external JavaScript file -->
   <script src="popup.js"></script>
 </body>
 </html>
+
+<script>
+// popup.js or content script
+
+window.onload = function() {
+  console.log("hello");
+
+  const startElement = document.getElementById("startButton");
+  const stopElement = document.getElementById("stopButton");
+
+  // Send message to background script to check recording status
+  chrome.runtime.sendMessage({ command: "isRecording" }, (response) => {
+    if(response){
+      if(response.command){
+        startElement.style.display = "none";
+        stopElement.style.display = "block";
+        console.log("recording...")
+      } else{
+        stopElement.style.display = "none";
+        startElement.style.display = "block";
+        console.log("not recording")
+
+      }
+    } else {
+      console.log("responce is null");
+    }
+  });
+};
+
+
+  </script>
